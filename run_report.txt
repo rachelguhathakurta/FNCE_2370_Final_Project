@@ -1,0 +1,224 @@
+
+CRSP: (30210, 15), dates 2009-01-02 to 2020-12-31
+Columns: PERMNO, HdrCUSIP, Ticker, PERMCO, DlyCalDt, DlyPrc, DlyPrcFlg, DlyRet, DlyOrdDivAmt, DlyNonOrdDivAmt, DlyFacPrc, DlyBid, DlyAsk, DlyCumFacPr, DlyCumFacShr
+Missing counts: {'PERMNO': 0, 'HdrCUSIP': 0, 'Ticker': 0, 'PERMCO': 0, 'DlyCalDt': 0, 'DlyPrc': 0, 'DlyPrcFlg': 0, 'DlyRet': 0, 'DlyOrdDivAmt': 0, 'DlyNonOrdDivAmt': 0, 'DlyFacPrc': 0, 'DlyBid': 0, 'DlyAsk': 0, 'DlyCumFacPr': 0, 'DlyCumFacShr': 0}
+
+Fama-French: (3021, 5), dates 2009-01-02 to 2020-12-31
+Columns: date, mktrf, smb, hml, rf
+Missing counts: {'date': 0, 'mktrf': 0, 'smb': 0, 'hml': 0, 'rf': 0}
+CRSP universe: 0 rows with duplicate keys ['ticker', 'date']
+Fama-French: 0 rows with duplicate keys ['date']
+        size        min        max
+ticker                            
+AAPL    3021 2009-01-02 2020-12-31
+CVX     3021 2009-01-02 2020-12-31
+GS      3021 2009-01-02 2020-12-31
+JNJ     3021 2009-01-02 2020-12-31
+JPM     3021 2009-01-02 2020-12-31
+KO      3021 2009-01-02 2020-12-31
+MSFT    3021 2009-01-02 2020-12-31
+PFE     3021 2009-01-02 2020-12-31
+PG      3021 2009-01-02 2020-12-31
+XOM     3021 2009-01-02 2020-12-31
+Decimal-unit checks, maximum absolute observations: 0.250967 {'mktrf': 0.1201, 'smb': 0.0545, 'hml': 0.0673, 'rf': 0.0001}
+Finite 60-session idiosyncratic volatilities: 29620
+
+OptionMetrics: (10,848,791, 29), dates 2010-01-04 to 2020-12-31
+Columns: secid, date, symbol, exdate, last_date, cp_flag, strike_price, best_bid, best_offer, volume, open_interest, impl_volatility, delta, gamma, vega, theta, optionid, cfadj, contract_size, ss_flag, forward_price, expiry_indicator, cusip, ticker, sic, index_flag, industry_group, issuer, exercise_style
+Missing counts: {'secid': 0, 'date': 0, 'symbol': 0, 'exdate': 0, 'last_date': 2778599, 'cp_flag': 0, 'strike_price': 0, 'best_bid': 0, 'best_offer': 0, 'volume': 0, 'open_interest': 0, 'impl_volatility': 1919264, 'delta': 1919264, 'gamma': 1919264, 'vega': 1919264, 'theta': 1919264, 'optionid': 0, 'cfadj': 0, 'contract_size': 0, 'ss_flag': 0, 'forward_price': 10848791, 'expiry_indicator': 6806450, 'cusip': 0, 'ticker': 0, 'sic': 0, 'index_flag': 0, 'industry_group': 10848791, 'issuer': 0, 'exercise_style': 0}
+OptionMetrics calls on overlapping CRSP dates: 0 rows with duplicate keys ['secid', 'optionid', 'date']
+XOM option rows matched via documented historical CUSIP: 919,201
+Merged observations: (10848791, 44)
+      date ticker    cusip  permno  secid  optionid  stock_price  strike  midpoint  rf  idio_vol
+2010-01-04   AAPL 03783310   14593 101594  32600916       214.01   110.0   104.200 0.0  0.014008
+2010-01-05   AAPL 03783310   14593 101594  32600916       214.38   110.0   104.325 0.0  0.013918
+2010-01-06   AAPL 03783310   14593 101594  32600916       210.97   110.0   101.750 0.0  0.014125
+2010-01-07   AAPL 03783310   14593 101594  32600916       210.58   110.0   100.200 0.0  0.014123
+2010-01-08   AAPL 03783310   14593 101594  32600916       211.98   110.0   100.950 0.0  0.014133
+
+Predictable entry observations: 473,469
+Entries lacking consecutive same-contract quotes: 13
+Continuous windows with invalid pricing, delta or dividends: 174,028
+Continuous windows with an adjustment or unverifiable terms: 2,104
+
+Worked MSFT call 34133197, entry 2010-12-02, strike 27.50, option midpoint 0.65, stock close 26.89, delta 0.4140
+      date  option_move  hedge_move  dividend  gross_interest  shares_traded  spread_cost  gross_cash  net_cash
+2010-12-02          0.0      0.0000       0.0             0.0       -41.3999       1.2070   1048.2433 1047.0363
+2010-12-03         -0.5     -5.3820      -0.0             0.0        -1.5413       0.0077   1089.8892 1088.6745
+2010-12-06        -10.0      7.7294      -0.0             0.0         3.7254       0.0186    989.8995  988.6662
+2010-12-07          2.0     -1.1765      -0.0             0.0        -0.6891       0.0034   1008.4156 1007.1788
+2010-12-08         11.5    -14.3658      -0.0             0.0        -6.4065       0.0320   1182.8646 1181.5958
+2010-12-09         -7.5      6.9467      -0.0             0.0         3.0626       0.0153   1099.9294 1098.6453
+2010-12-10         12.0    -11.2447      -0.0             0.0        -5.1912       0.0260   1241.8568 1240.5467
+2010-12-13         -9.5      4.6018      -0.0             0.0         2.3295       0.0116   1178.3896 1177.0679
+2010-12-14         14.5    -17.2914      -0.0             0.0        -8.0335       0.0402   1400.2749 1398.9130
+2010-12-15         19.0    -12.4531      -0.0             0.0        -4.5377       0.0227   1526.6498 1525.2652
+2010-12-16          2.0     -8.0687      -0.0             0.0        -3.4815       0.0174   1624.0883 1622.6863
+2010-12-17         -7.0      5.2839      -0.0             0.0         1.6148       0.0161   1579.0313 1577.6132
+2010-12-20        -10.5      5.6007      -0.0             0.0         1.5974       0.0080   1534.6076 1533.1815
+2010-12-21         17.0    -15.3273      -0.0             0.0        -5.9206       0.0296   1700.7989 1699.3431
+2010-12-22          6.0     -7.6224      -0.0             0.0        -3.0247       0.0151   1786.0576 1784.5868
+2010-12-23          7.0     -7.6383      -0.0             0.0        -2.6812       0.0134   1861.9356 1860.4513
+2010-12-27        -15.0     16.2328      -0.0             0.0         5.3454       0.0267   1711.8902 1710.3792
+2010-12-28         -6.0      3.9139      -0.0             0.0         0.9927       0.0050   1684.0847 1682.5687
+2010-12-29         -5.0      2.5696      -0.0             0.0         0.5081       0.0025   1669.8731 1668.3546
+2010-12-30         -8.5      7.6478      -0.0             0.0         2.9534       0.0148   1587.6209 1586.0877
+2010-12-31          1.0     -3.6467      -0.0             0.0        60.7779       1.1078    -31.1903  -33.8313
+           capital  gross_pnl    net_pnl  transaction_cost  gross_return  net_return
+long   1178.243311 -31.190277 -33.831312          2.641036     -0.026472   -0.028713
+short  1178.243311  31.190277  28.549241          2.641036      0.026472    0.024230
+
+Complete feature/target dataset: (298105, 25)
+            idio_vol  impl_volatility          gamma           vega          theta   gross_return     net_return  transaction_cost
+count  298105.000000    298105.000000  298105.000000  298105.000000  298105.000000  298105.000000  298105.000000     298105.000000
+mean        0.008855         0.212243       0.074968      14.232486     -15.709404      -0.002385      -0.006484         22.028318
+std         0.003559         0.086051       0.054348      12.112279      16.956367       0.016981       0.017938         32.426811
+min         0.003271         0.048292       0.003738       0.325237    -194.084200      -0.103037      -0.247394          1.104921
+1%          0.004276         0.105448       0.007068       2.971287     -93.328972      -0.039151      -0.050153          1.827477
+50%         0.008013         0.191404       0.061733      11.346980     -10.346960      -0.003843      -0.007125         12.315524
+99%         0.020772         0.519669       0.261469      72.256260      -2.121269       0.053500       0.048106        169.395656
+max         0.034433         1.222310       0.800470     111.978700      -0.237615       0.294780       0.253465        461.575722
+Saved C:\Users\User\Downloads\FNCE 2370\FNCE_2037_Final_Proj\ml_dataset.csv
+
+Complete sample sizes: {'train': 57889, 'validation': 77433, 'test': 35053, 'covid': 37564}
+train CRSP coverage: 12,580/12,580 stock-sessions
+validation CRSP coverage: 5,030/5,030 stock-sessions
+test CRSP coverage: 2,520/2,520 stock-sessions
+covid CRSP coverage: 2,530/2,530 stock-sessions
+Ridge validation MSE by alpha: {0.1: 0.00017015789112880816, 1.0: 0.00017015791121542434, 10.0: 0.00017015811046608908, 100.0: 0.00017015994721318356, 1000.0: 0.00017016705101306884} Selected: 0.1
+Out-of-sample R-squared benchmark: constant training mean (-0.00542871).
+
+test ols portfolio
+entry_date  exit_date  positions_per_side                   status  gross_return  net_return  cumulative_gross  cumulative_net  annualized_net_sharpe
+2019-01-02 2019-01-31                  51 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-01-31 2019-03-01                  50 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-03-01 2019-03-29                  50 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-03-29 2019-04-29                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-04-29 2019-05-28                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-05-28 2019-06-25                  46 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-06-25 2019-07-24                  48 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-07-24 2019-08-21                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-08-21 2019-09-19                  47 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-09-19 2019-10-17                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-10-17 2019-11-14                  42 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-11-14 2019-12-13                  27 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+Annualized net Sharpe (zero reserve return, 252 sessions/year): nan
+
+test ols portfolio, retrospective complete-window sample
+entry_date  exit_date  positions_per_side   status  gross_return  net_return  cumulative_gross  cumulative_net  annualized_net_sharpe
+2019-01-02 2019-01-31                  32 invested     -0.013368   -0.018922         -0.013368       -0.018922              -0.959384
+2019-01-31 2019-03-01                  35 invested      0.004275    0.000041         -0.009151       -0.018882              -0.959384
+2019-03-01 2019-03-29                  35 invested      0.002325    0.000121         -0.006847       -0.018764              -0.959384
+2019-03-29 2019-04-29                  30 invested     -0.000989   -0.004215         -0.007830       -0.022899              -0.959384
+2019-04-29 2019-05-28                  28 invested      0.001701   -0.000548         -0.006142       -0.023435              -0.959384
+2019-05-28 2019-06-25                  37 invested      0.004669    0.001403         -0.001502       -0.022065              -0.959384
+2019-06-25 2019-07-24                  29 invested      0.007848    0.005296          0.006334       -0.016886              -0.959384
+2019-07-24 2019-08-21                   9 invested      0.000973   -0.000117          0.007313       -0.017001              -0.959384
+2019-08-21 2019-09-19                  29 invested      0.008210    0.003557          0.015583       -0.013504              -0.959384
+2019-09-19 2019-10-17                  42 invested      0.001356   -0.001340          0.016960       -0.014826              -0.959384
+2019-10-17 2019-11-14                  20 invested      0.001562   -0.001882          0.018549       -0.016680              -0.959384
+2019-11-14 2019-12-13                  22 invested      0.000141   -0.002977          0.018692       -0.019608              -0.959384
+Annualized net Sharpe (zero reserve return, 252 sessions/year): -0.959384
+
+test ridge portfolio
+entry_date  exit_date  positions_per_side                   status  gross_return  net_return  cumulative_gross  cumulative_net  annualized_net_sharpe
+2019-01-02 2019-01-31                  51 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-01-31 2019-03-01                  50 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-03-01 2019-03-29                  50 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-03-29 2019-04-29                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-04-29 2019-05-28                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-05-28 2019-06-25                  46 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-06-25 2019-07-24                  48 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-07-24 2019-08-21                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-08-21 2019-09-19                  47 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-09-19 2019-10-17                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-10-17 2019-11-14                  42 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2019-11-14 2019-12-13                  27 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+Annualized net Sharpe (zero reserve return, 252 sessions/year): nan
+
+test ridge portfolio, retrospective complete-window sample
+entry_date  exit_date  positions_per_side   status  gross_return  net_return  cumulative_gross  cumulative_net  annualized_net_sharpe
+2019-01-02 2019-01-31                  32 invested     -0.013368   -0.018922         -0.013368       -0.018922              -0.959384
+2019-01-31 2019-03-01                  35 invested      0.004275    0.000041         -0.009151       -0.018882              -0.959384
+2019-03-01 2019-03-29                  35 invested      0.002325    0.000121         -0.006847       -0.018764              -0.959384
+2019-03-29 2019-04-29                  30 invested     -0.000989   -0.004215         -0.007830       -0.022899              -0.959384
+2019-04-29 2019-05-28                  28 invested      0.001701   -0.000548         -0.006142       -0.023435              -0.959384
+2019-05-28 2019-06-25                  37 invested      0.004669    0.001403         -0.001502       -0.022065              -0.959384
+2019-06-25 2019-07-24                  29 invested      0.007848    0.005296          0.006334       -0.016886              -0.959384
+2019-07-24 2019-08-21                   9 invested      0.000973   -0.000117          0.007313       -0.017001              -0.959384
+2019-08-21 2019-09-19                  29 invested      0.008210    0.003557          0.015583       -0.013504              -0.959384
+2019-09-19 2019-10-17                  42 invested      0.001356   -0.001340          0.016960       -0.014826              -0.959384
+2019-10-17 2019-11-14                  20 invested      0.001562   -0.001882          0.018549       -0.016680              -0.959384
+2019-11-14 2019-12-13                  22 invested      0.000141   -0.002977          0.018692       -0.019608              -0.959384
+Annualized net Sharpe (zero reserve return, 252 sessions/year): -0.959384
+
+covid ols portfolio
+entry_date  exit_date  positions_per_side                   status  gross_return  net_return  cumulative_gross  cumulative_net  annualized_net_sharpe
+2020-01-02 2020-01-31                  50 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-01-31 2020-03-02                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-03-02 2020-03-30                  50 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-03-30 2020-04-28                  42 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-04-28 2020-05-27                  45 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-05-27 2020-06-24                  46 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-06-24 2020-07-23                  46 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-07-23 2020-08-20                  50 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-08-20 2020-09-18                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-09-18 2020-10-16                  42 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-10-16 2020-11-13                  28 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-11-13 2020-12-14                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+Annualized net Sharpe (zero reserve return, 252 sessions/year): nan
+
+covid ols portfolio, retrospective complete-window sample
+entry_date  exit_date  positions_per_side   status  gross_return  net_return  cumulative_gross  cumulative_net  annualized_net_sharpe
+2020-01-02 2020-01-31                  37 invested      0.010679    0.004891          0.010679        0.004891              -1.099935
+2020-01-31 2020-03-02                  34 invested      0.004465    0.001297          0.015192        0.006195              -1.099935
+2020-03-02 2020-03-30                  13 invested      0.015956    0.011196          0.031390        0.017460              -1.099935
+2020-03-30 2020-04-28                  31 invested     -0.010513   -0.046428          0.020547       -0.029778              -1.099935
+2020-04-28 2020-05-27                  39 invested     -0.006081   -0.013404          0.014341       -0.042783              -1.099935
+2020-05-27 2020-06-24                  37 invested     -0.002412   -0.008588          0.011894       -0.051003              -1.099935
+2020-06-24 2020-07-23                  35 invested      0.005895   -0.000187          0.017860       -0.051180              -1.099935
+2020-07-23 2020-08-20                  38 invested      0.016996    0.010573          0.035159       -0.041149              -1.099935
+2020-08-20 2020-09-18                  37 invested      0.002227   -0.002123          0.037464       -0.043184              -1.099935
+2020-09-18 2020-10-16                  38 invested     -0.000119   -0.009197          0.037341       -0.051984              -1.099935
+2020-10-16 2020-11-13                  22 invested      0.008661    0.005482          0.046325       -0.046787              -1.099935
+2020-11-13 2020-12-14                  39 invested     -0.007674   -0.011095          0.038296       -0.057362              -1.099935
+Annualized net Sharpe (zero reserve return, 252 sessions/year): -1.099935
+
+covid ridge portfolio
+entry_date  exit_date  positions_per_side                   status  gross_return  net_return  cumulative_gross  cumulative_net  annualized_net_sharpe
+2020-01-02 2020-01-31                  50 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-01-31 2020-03-02                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-03-02 2020-03-30                  50 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-03-30 2020-04-28                  42 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-04-28 2020-05-27                  45 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-05-27 2020-06-24                  46 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-06-24 2020-07-23                  46 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-07-23 2020-08-20                  50 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-08-20 2020-09-18                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-09-18 2020-10-16                  42 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-10-16 2020-11-13                  28 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+2020-11-13 2020-12-14                  49 missing_selected_outcome           NaN         NaN               NaN             NaN                    NaN
+Annualized net Sharpe (zero reserve return, 252 sessions/year): nan
+
+covid ridge portfolio, retrospective complete-window sample
+entry_date  exit_date  positions_per_side   status  gross_return  net_return  cumulative_gross  cumulative_net  annualized_net_sharpe
+2020-01-02 2020-01-31                  37 invested      0.010679    0.004891          0.010679        0.004891              -1.099935
+2020-01-31 2020-03-02                  34 invested      0.004465    0.001297          0.015192        0.006195              -1.099935
+2020-03-02 2020-03-30                  13 invested      0.015956    0.011196          0.031390        0.017460              -1.099935
+2020-03-30 2020-04-28                  31 invested     -0.010513   -0.046428          0.020547       -0.029778              -1.099935
+2020-04-28 2020-05-27                  39 invested     -0.006081   -0.013404          0.014341       -0.042783              -1.099935
+2020-05-27 2020-06-24                  37 invested     -0.002412   -0.008588          0.011894       -0.051003              -1.099935
+2020-06-24 2020-07-23                  35 invested      0.005895   -0.000187          0.017860       -0.051180              -1.099935
+2020-07-23 2020-08-20                  38 invested      0.016996    0.010573          0.035159       -0.041149              -1.099935
+2020-08-20 2020-09-18                  37 invested      0.002227   -0.002123          0.037464       -0.043184              -1.099935
+2020-09-18 2020-10-16                  38 invested     -0.000119   -0.009197          0.037341       -0.051984              -1.099935
+2020-10-16 2020-11-13                  22 invested      0.008661    0.005482          0.046325       -0.046787              -1.099935
+2020-11-13 2020-12-14                  39 invested     -0.007674   -0.011095          0.038296       -0.057362              -1.099935
+Annualized net Sharpe (zero reserve return, 252 sessions/year): -1.099935
+
+Out-of-sample metrics
+ period model      mse   oos_r2  pooled_spearman  avg_daily_spearman  rank_dates
+  test   ols 0.000191 0.035827         0.209525            0.062623         232
+  test ridge 0.000191 0.035827         0.209525            0.062623         232
+ covid   ols 0.000955 0.085958         0.354981            0.137842         233
+ covid ridge 0.000955 0.085958         0.354981            0.137842         233
