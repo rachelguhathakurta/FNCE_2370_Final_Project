@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.linear_model import ElasticNet, Lasso, LinearRegression, Ridge
 from sklearn.metrics import mean_squared_error
 from sklearn.preprocessing import StandardScaler
 
@@ -398,6 +398,24 @@ def evaluate(frame, prediction, training_mean):
     }
 
 
+def standardized_coefficient_table(models):
+    """Compare linear-model coefficients after feature standardization."""
+    rows = []
+    for model_name, model in models.items():
+        for feature, coefficient in zip(FEATURES, model.coef_):
+            rows.append({
+                "model": model_name,
+                "feature": feature,
+                "coefficient": coefficient,
+                "absolute_coefficient": abs(coefficient),
+                "direction": "higher predicted return" if coefficient > 0 else
+                             "lower predicted return" if coefficient < 0 else "no effect",
+            })
+    return pd.DataFrame(rows).sort_values(
+        ["model", "absolute_coefficient"], ascending=[True, False]
+    )
+
+
 def backtest(candidates, calendar, years):
     sessions = calendar[(calendar.year >= years[0]) & (calendar.year <= years[1])]
     by_date = dict(tuple(candidates.groupby("entry_date")))
@@ -470,6 +488,57 @@ def fit_and_report(stocks, universe, dataset, calendar):
     models["ridge"] = ridge_candidates[alpha][1]
     print("Ridge validation MSE by alpha:",
           {value: item[0] for value, item in ridge_candidates.items()}, "Selected:", alpha)
+
+    # LASSO can set weak predictors exactly to zero. Elastic net combines
+    # LASSO's feature selection with ridge's treatment of correlated features.
+    regularized_candidates = []
+    for lasso_alpha in [1e-6, 1e-5, 1e-4, 1e-3, 1e-2]:
+        model = Lasso(alpha=lasso_alpha, max_iter=100_000).fit(
+            x_train, train.net_return
+        )
+        regularized_candidates.append({
+            "model": "lasso", "alpha": lasso_alpha, "l1_ratio": 1.0,
+            "validation_mse": mean_squared_error(
+                validation.net_return, model.predict(x_val)
+            ),
+            "fitted_model": model,
+        })
+    for elastic_alpha in [1e-6, 1e-5, 1e-4, 1e-3, 1e-2]:
+        for l1_ratio in [0.25, 0.50, 0.75]:
+            model = ElasticNet(
+                alpha=elastic_alpha, l1_ratio=l1_ratio, max_iter=100_000
+            ).fit(x_train, train.net_return)
+            regularized_candidates.append({
+                "model": "elastic_net", "alpha": elastic_alpha,
+                "l1_ratio": l1_ratio,
+                "validation_mse": mean_squared_error(
+                    validation.net_return, model.predict(x_val)
+                ),
+                "fitted_model": model,
+            })
+
+    tuning = pd.DataFrame([
+        {key: value for key, value in candidate.items() if key != "fitted_model"}
+        for candidate in regularized_candidates
+    ]).sort_values(["model", "validation_mse"])
+    tuning.to_csv(ROOT / "regularization_tuning.csv", index=False)
+    for model_name in ["lasso", "elastic_net"]:
+        candidates = [
+            candidate for candidate in regularized_candidates
+            if candidate["model"] == model_name
+        ]
+        best = min(candidates, key=lambda candidate: candidate["validation_mse"])
+        models[model_name] = best["fitted_model"]
+        print(
+            f"Selected {model_name}: alpha={best['alpha']}, "
+            f"l1_ratio={best['l1_ratio']}, "
+            f"validation MSE={best['validation_mse']:.10f}"
+        )
+
+    coefficients = standardized_coefficient_table(models)
+    coefficients.to_csv(ROOT / "model_coefficients.csv", index=False)
+    print("\nStandardized model coefficients")
+    print(coefficients.round(8).to_string(index=False))
     training_mean = train.net_return.mean()
     print(f"Out-of-sample R-squared benchmark: constant training mean ({training_mean:.8f}).")
 
