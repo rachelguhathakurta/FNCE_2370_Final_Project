@@ -45,6 +45,7 @@ All returns are decimals per holding period. Positions are entered at month-end 
 | `l_dh_x` | Same, held to expiry | Cao-Han |
 | `w_dh_m` | −`l_dh_m`, the writer's side; headline for H2, H5 and H7 | |
 | `w_dhc_m` | Cao-Han Table 8 compounded H_{n+1}/H_n; only used winsorized, see deviation log | Cao-Han |
-| `cu_bh_*` | Quoted half-spreads paid at entry and exit ÷ \|W0\|. Net return = gross − k·cu, with k = effective ÷ quoted spread | |
+| `cu_bh_*` | Quoted half-spreads paid at entry and exit ÷ \|W0\|. Net return = gross − k·cu − sc, with k = effective ÷ quoted spread | |
+| `sc_bh_*`, `sc_dh_m` | Stock trading cost of the delta hedge (5 bp per $ traded, `config.STOCK_COST`) ÷ \|W0\|: entry and exit only for buy-and-hold, every daily re-hedge for `dh` | |
 
 Delta is Black-Scholes delta from the option's own implied vol, which is what Cao-Han use. A zero bid is marked at ask/2 rather than dropped; dropping it would remove large-move paths because the filter looks into the future.

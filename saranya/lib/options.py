@@ -249,12 +249,23 @@ def returns(sample, year, static):
     res["cu_bh_m"] = np.where(keep, (hs0 + hs1) / W0, np.nan)
     res["l_dh_m"] = np.where(keep, gain / W0, np.nan)
     res["w_dhc_m"] = np.where(keep & (s.cp_flag.values == "C"), comp, np.nan)
+    # stock trading cost of the hedge, per |W0|: buy-and-hold trades Delta0 at entry and exit;
+    # daily hedging also trades |Delta_n - Delta_{n-1}| every day
+    res["sc_bh_m"] = np.where(keep, C.STOCK_COST * np.abs(D0) * (S0 + S1) / W0, np.nan)
+    prev = pd.Series(dlt).groupby(opt).shift(1).fillna(0).values
+    in_m = g.k.values < K1
+    traded = np.where(in_m, np.abs(dlt - prev) * S, 0.0)
+    last_hold = at(dlt, K1 - 1)
+    sc_dh = C.STOCK_COST * (np.bincount(opt, weights=np.nan_to_num(traded), minlength=n_opt)
+                            + np.abs(last_hold) * S1)
+    res["sc_dh_m"] = np.where(keep, sc_dh / W0, np.nan)
     # ---- maturity horizon
     Ox, Sx = at(O_mat, Km), at(S, Km)
     Hx, Fx, badx, _ = eq1(O_mat, Km)
     keepx = (s.Km.values > 0) & ~adj_x & ~badx & np.isfinite(Sx)
     res["w_bh_x"] = np.where(keepx, ((D0 * Sx - Ox) - (D0 * S0 - O0)) / W0, np.nan)
     res["cu_bh_x"] = np.where(keepx, hs0 / W0, np.nan)
+    res["sc_bh_x"] = np.where(keepx, C.STOCK_COST * np.abs(D0) * (S0 + Sx) / W0, np.nan)
     res["l_dh_x"] = np.where(keepx, (Ox - O0 - Hx - Fx) / W0, np.nan)
     res["adj_dropped"] = adj_m | adj_x
     # ---- IV dispersion over the month (known at the next month-end)

@@ -83,12 +83,16 @@ def sort_spread(df, signal, ret="w_bh_m", cost="cu_bh_m", n=10, scheme="VW", sig
     d = df.dropna(subset=[signal, ret]).copy()
     d["_s"] = sign * d[signal]
     d["_b"] = bins(d, "_s", n)
-    p = port(d, "_b", [ret, cost], scheme)
+    stock = ret.replace("w_", "sc_")
+    cols = [ret, cost] + ([stock] if stock in d else [])
+    p = port(d, "_b", cols, scheme)
     R, CU = p[ret], p[cost]
     spread = R.get(float(n)) - R.get(1.0)
     if k_cost:
         sgn = 1.0 if cost_mode == "both_legs" else -1.0
         spread = spread - k_cost * (CU.get(float(n)) + sgn * CU.get(1.0))
+        if stock in p:   # hedge trading cost (config.STOCK_COST), paid by both legs
+            spread = spread - (p[stock].get(float(n)) + sgn * p[stock].get(1.0))
     return R, spread.dropna()
 
 

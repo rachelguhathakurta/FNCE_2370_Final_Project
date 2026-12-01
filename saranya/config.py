@@ -58,6 +58,7 @@ T_HURDLE = 3.0            # Harvey, Liu & Zhu (2016) multiple-testing hurdle
 FDR_Q = 0.05
 COST_FRACTIONS = [0.0, 0.25, 0.5, 0.75, 1.0]   # effective / quoted spread (Zhan Table 6)
 BASE_COST = 0.5                                 # headline net-of-cost assumption
+STOCK_COST = 0.0005     # half-spread per $ of stock traded for the delta hedge (5 bp), always charged in net
 
 # ---------------------------------------------------------------- ML combination (H6)
 ML_FIRST_OOS_YEAR = 2004

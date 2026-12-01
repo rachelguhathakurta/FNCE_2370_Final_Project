@@ -103,14 +103,14 @@ def pull_factors(p, start, end):
         m = p.sql(f"select date, mktrf, smb, hml, rf, umd from ff.factors_monthly "
                   f"where date between '1988-01-01' and '{end}-12-31'")
         five = p.first_available([("ff", "fivefactors_monthly"), ("ff_all", "fivefactors_monthly")])
-        if five:
-            cols = p.columns(*five)
+        cols = p.columns(*five) if five else set()
+        if five and {"rmw", "cma"} <= cols:
             f = p.sql(f"select date, rmw, cma from {five[0]}.{five[1]} where date >= '1988-01-01'")
             m["ym"] = pd.to_datetime(m.date).dt.to_period("M")
             f["ym"] = pd.to_datetime(f.date).dt.to_period("M")
             m = m.merge(f[["ym", "rmw", "cma"]], on="ym", how="left").drop(columns="ym")
-            log(f"  five-factor table {five} columns: {sorted(cols)}")
         else:
+            log(f"  five-factor table columns: {sorted(cols)}")
             log("  NOTE: no five-factor table on WRDS. Download F-F_Research_Data_5_Factors_2x3.csv "
                 "from Ken French's site into data/raw/ (step2 reads it if present).")
         save(m, "ff_monthly")

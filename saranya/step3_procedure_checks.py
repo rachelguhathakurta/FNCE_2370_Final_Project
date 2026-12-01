@@ -146,6 +146,9 @@ def sanity_checks(df):
     per_month = calls.groupby("date").size()
     check("C sanity", "stocks per month (min / median)", f"{per_month.min()} / {int(per_month.median())}",
           per_month.median() >= C.MIN_STOCKS_PER_MONTH, f"median >= {C.MIN_STOCKS_PER_MONTH}")
+    sc = calls.sc_dh_m.median()
+    check("C sanity", f"median stock cost of daily hedging (at {C.STOCK_COST * 1e4:.0f} bp), % of capital",
+          f"{100 * sc:.3f}%", sc < 0.005, "< 0.5% per month (vs 2-4% option spread costs)", warn_only=True)
     adj = calls.adj_dropped.mean()
     check("C sanity", "share dropped for split/contract adjustments", f"{adj:.4f}", adj < 0.02, "< 2%",
           warn_only=True)

@@ -456,6 +456,7 @@ def main():
     df["cu_dh_m"] = df.cu_bh_m
     df["w_dhc_m_w"] = S.winsorize(df[["date", "w_dhc_m"]], ["w_dhc_m"]).w_dhc_m
     df["cu_dhc_m_w"] = df.cu_bh_m
+    df["sc_dhc_m_w"] = df.sc_dh_m
     calls, puts = df[df.cp_flag == "C"].copy(), df[df.cp_flag == "P"].copy()
     print("Table 1/2 summary"); summary(calls)
     print("H1"); h1(df)
