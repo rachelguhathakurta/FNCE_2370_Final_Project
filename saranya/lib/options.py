@@ -111,7 +111,6 @@ def build_sample(year, static, crsp_prices):
     df = att("linked to CRSP permno", link_permno(df, static))
     df = att("common stock (share code 10/11)", share_codes(df, static))
     df = df.merge(crsp_prices, on=["permno", "date"], how="left")
-    df = att(f"CRSP price >= ${C.MIN_STOCK_PRICE:.0f}", df[df.crsp_prc >= C.MIN_STOCK_PRICE])
     df = att("no ex-dividend date before expiry", no_dividend_before_expiry(df, static))
     q = ((df.volume > 0) & (df.best_bid > 0) & (df.best_bid < df.best_offer) & (df.mid >= C.MIN_MID))
     df = att("volume>0, bid>0, bid<ask, mid>=1/8", df[q])
@@ -125,10 +124,29 @@ def build_sample(year, static, crsp_prices):
     df = att("moneyness S/K in [0.8, 1.2]", df[df.moneyness.between(*C.MONEYNESS)])
     df = att("implied vol available", df[df.impl_volatility > 0])
     mode = df.groupby("date").exdate.agg(lambda s: s.mode().iloc[0])
-    df = att("majority maturity of the month", df[df.exdate.values == df.date.map(mode).values])
-    both = df.groupby(["secid", "date"]).cp_flag.transform("nunique") == 2
-    df = att("both call and put available", df[both])
+    df = att("majority maturity of the month = CAO-HAN SAMPLE", df[df.exdate.values == df.date.map(mode).values])
+    # Zhan et al. add two filters Cao-Han do not use: price >= $5 and a call AND a put on the stock.
+    # Keep every row (Cao-Han sample) and flag the Zhan subset.
+    df = df.copy()
+    df["f_price5"] = (df.crsp_prc >= C.MIN_STOCK_PRICE).values
+    att(f"  Zhan only: CRSP price >= ${C.MIN_STOCK_PRICE:.0f}", df[df.f_price5])
+    paired = df[df.f_price5].groupby(["secid", "date"]).cp_flag.transform("nunique") == 2
+    df["zhan_ok"] = False
+    df.loc[paired.index[paired.values], "zhan_ok"] = True
+    att("  Zhan only: both call and put = ZHAN SAMPLE", df[df.zhan_ok])
     return df.reset_index(drop=True), pd.DataFrame(att.rows)
+
+
+def exit_filter(df, paper):
+    """Each paper's own filters re-applied at the EXIT date (month-end t+1). Uses information not
+    known at entry, so it is only for reproducing the published samples, never for the headline.
+      cao-han: same-day exit quote, bid > 0, mid >= 1/8 (their exit volume rule can't be checked:
+               the daily path pull has no volume)
+      zhan:    the same plus exit S/K in [0.8, 1.2]"""
+    ok = (df.exit_age_m == 0) & (df.exit_bid_m > 0) & (df.exit_mid_m >= C.MIN_MID)
+    if paper == "zhan":
+        ok &= df.exit_moneyness_m.between(*C.MONEYNESS)
+    return ok.fillna(False).astype(bool)
 
 
 # ----------------------------------------------------------------------------- returns
@@ -258,6 +276,11 @@ def returns(sample, year, static):
     gain = O1 - O0 - H - F
     keep = (s.K1.values > 0) & ~stale & ~adj_m & ~bad
     res["exit_age_m"] = age1
+    # exit-day state, used only to TEST whether the papers' samples condition on the exit
+    # (e.g. requiring a valid quote or moneyness in [0.8, 1.2] at month-end t+1). Never a filter here.
+    res["exit_moneyness_m"] = S1 / s.strike.values
+    res["exit_bid_m"] = at(g.best_bid.values, K1)
+    res["exit_mid_m"] = O1
     res["w_bh_m"] = np.where(keep, ((D0 * S1 - O1) - (D0 * S0 - O0)) / W0, np.nan)
     res["cu_bh_m"] = np.where(keep, (hs0 + hs1) / W0, np.nan)
     res["l_dh_m"] = np.where(keep, gain / W0, np.nan)

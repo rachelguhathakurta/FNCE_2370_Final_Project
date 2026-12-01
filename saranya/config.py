@@ -12,7 +12,12 @@ TAG = os.environ.get("RUN_TAG", "real")
 SYNTHETIC = TAG != "real"
 RAW = ROOT / "data" / ("raw" if TAG == "real" else f"raw_{TAG}")
 WORK = ROOT / "data" / f"work_{TAG}"      # step1/step2 outputs
-OUT = ROOT / f"output_{TAG}"              # tables, figures, RESULTS.md
+# SAMPLE_MODE=implementable (default, headline): no information from after the entry date.
+# SAMPLE_MODE=paper: also drop options that fail each paper's own filters at the EXIT date,
+# which is what reproduces the published numbers (see docs/RESEARCH_DESIGN.md, deviation log).
+SAMPLE_MODE = os.environ.get("SAMPLE_MODE", "implementable")
+CHECKS_FILE = ROOT / f"output_{TAG}" / "tables" / "procedure_checks.csv"
+OUT = ROOT / (f"output_{TAG}" if SAMPLE_MODE == "implementable" else f"output_{TAG}_as_published")
 TABLES = OUT / "tables"
 FIGS = OUT / "figures"
 for _d in (WORK, TABLES, FIGS):

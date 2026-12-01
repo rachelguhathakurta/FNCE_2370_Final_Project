@@ -1,12 +1,12 @@
 step,options,calls,share_of_selected
-"selected in SQL (shortest maturity > 30d, closest ATM)",2458259,1229200,1.0
-linked to CRSP permno,2406503,1203310,0.9789460752508178
-common stock (share code 10/11),1658798,829438,0.6747856918249867
-CRSP price >= $5,1464348,732205,0.5956849949496777
-no ex-dividend date before expiry,1111646,555840,0.45220865661429493
-"volume>0, bid>0, bid<ask, mid>=1/8",366818,213009,0.14921861366113173
-no-arbitrage bounds,366623,212856,0.1491392892286777
-"moneyness S/K in [0.8, 1.2]",365412,212119,0.14864666416354014
-implied vol available,365077,211964,0.14851038885650372
-majority maturity of the month,364494,211554,0.14827322914306426
-both call and put available,224790,112395,0.09144276498123265
+"selected in SQL (shortest maturity > 30d, closest ATM)",1147899,647072,1.0
+linked to CRSP permno,1131068,638223,0.9853375601860442
+common stock (share code 10/11),813016,462268,0.7082644030528819
+no ex-dividend date before expiry,599769,344767,0.5224928325575682
+"volume>0, bid>0, bid<ask, mid>=1/8",599769,344767,0.5224928325575682
+no-arbitrage bounds,598908,344205,0.5217427665674419
+"moneyness S/K in [0.8, 1.2]",598908,344205,0.5217427665674419
+implied vol available,597557,343588,0.5205658337536665
+majority maturity of the month = CAO-HAN SAMPLE,520100,299047,0.45308864281613626
+  Zhan only: CRSP price >= $5,494420,282959,0.4307173366297906
+  Zhan only: both call and put = ZHAN SAMPLE,358004,179002,0.3118776129258759

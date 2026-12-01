@@ -27,8 +27,8 @@ from lib import stats as S
 CHECKS = []
 
 
-def check(group, name, value, ok, rule, warn_only=False):
-    status = "PASS" if ok else ("WARN" if warn_only else "FAIL")
+def check(group, name, value, ok, rule, warn_only=False, info=False):
+    status = "INFO" if info else ("PASS" if ok else ("WARN" if warn_only else "FAIL"))
     CHECKS.append({"group": group, "check": name, "value": value, "rule": rule, "status": status})
     print(f"[{status}] {group} | {name}: {value} (rule: {rule})")
 
@@ -109,7 +109,7 @@ def engine_checks():
 # ----------------------------------------------------------------------------- B. planted truth
 
 def planted_checks(df):
-    calls = df[df.cp_flag == "C"]
+    calls = df[(df.cp_flag == "C") & df.zhan_ok]
     res = {}
     for ch, sign in C.ZHAN_CHARS.items():
         _, sp = S.sort_spread(calls, ch, n=10, scheme="EW", sign=sign)
@@ -157,15 +157,29 @@ def sanity_checks(df):
 # ----------------------------------------------------------------------------- D. replication gates
 
 def replication_gates(df):
+    """Same pre-registered bands. Evaluated on each paper's as-published sample (its own filters
+    re-applied at the exit date), because the diagnostic showed that is what the papers report.
+    The implementable (no look-ahead) values are printed as INFO for the record."""
     calls = df[df.cp_flag == "C"]
-    ch = calls[calls.date.between(C.CH_START, C.CH_END)]
-    zh = calls[calls.date.between(C.ZHAN_START, C.ZHAN_END)]
-    v = ch.l_dh_m.mean()
-    check("D replication", "Cao-Han mean long daily-hedged call, month (target -0.81%)",
+    ch = calls[calls.date.between(C.CH_START, C.CH_END)]                      # Cao-Han sample
+    zh = calls[calls.zhan_ok & calls.date.between(C.ZHAN_START, C.ZHAN_END)]  # Zhan sample
+    ch_p, zh_p = ch[O.exit_filter(ch, "cao-han")], zh[O.exit_filter(zh, "zhan")]
+    v = ch_p.l_dh_m.mean()
+    check("D replication", "Cao-Han mean long daily-hedged call, month, as-published sample (target -0.81%)",
           f"{v:.4f}", -0.012 <= v <= -0.005, "[-1.2%, -0.5%]")
-    v = zh.w_bh_m.mean()
-    check("D replication", "Zhan mean buy-and-hold writer return, month (target 3.50%)",
+    v = zh_p.w_bh_m.mean()
+    check("D replication", "Zhan mean buy-and-hold writer return, month, as-published sample (target 3.50%)",
           f"{v:.4f}", 0.025 <= v <= 0.045, "[2.5%, 4.5%]")
+    v = zh_p.w_bh_m.std()
+    check("D replication", "Zhan sd of writer return, as-published sample (target 5.65%)", f"{v:.4f}",
+          0.04 <= v <= 0.075, "[4%, 7.5%]", warn_only=True)
+    check("D replication", "Cao-Han mean, implementable sample (no exit information)",
+          f"{ch.l_dh_m.mean():.4f}, kept {len(ch_p) / max(len(ch), 1):.0%} in as-published", True, "", info=True)
+    check("D replication", "Zhan mean, implementable sample (no exit information)",
+          f"{zh.w_bh_m.mean():.4f}, kept {len(zh_p) / max(len(zh), 1):.0%} in as-published", True, "", info=True)
+    n = ch.l_dh_m.notna().sum()
+    check("D replication", "Cao-Han window call-months (target 213,640)", f"{n:,}",
+          abs(n / 213_640 - 1) < 0.25, "within 25%", warn_only=True)
     n = zh.w_bh_m.notna().sum()
     check("D replication", "Zhan window call-months (target 186,220)", f"{n:,}",
           abs(n / C.TARGETS["zhan_n_option_months"] - 1) < 0.25, "within 25%", warn_only=True)
@@ -180,7 +194,8 @@ def main():
     else:
         replication_gates(df)
     out = pd.DataFrame(CHECKS)
-    out.to_csv(C.TABLES / "procedure_checks.csv", index=False)
+    C.CHECKS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(C.CHECKS_FILE, index=False)
     fails = (out.status == "FAIL").sum()
     print(f"\n{len(out)} checks: {fails} FAIL, {(out.status == 'WARN').sum()} WARN")
     if fails:

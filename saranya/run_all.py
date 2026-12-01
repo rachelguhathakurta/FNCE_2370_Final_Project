@@ -31,7 +31,15 @@ def main():
         if r.returncode != 0:
             sys.exit(f"{step} failed (exit {r.returncode}). Fix and re-run with --from-step {i}.")
         print(f"-------- {step}: {time.time() - t0:.0f}s")
+    if a.from_step <= len(STEPS):
+        env_paper = dict(env, SAMPLE_MODE="paper")
+        for step in STEPS[3:]:
+            print(f"\n======== {step} (as-published sample) ========", flush=True)
+            r = subprocess.run([sys.executable, step], env=env_paper)
+            if r.returncode != 0:
+                sys.exit(f"{step} (as-published) failed (exit {r.returncode}).")
     tag = env["RUN_TAG"]
+    print(f"\nAs-published comparison: output_{tag}_as_published/RESULTS.md")
     print(f"\nDone. Read output_{tag}/RESULTS.md; tables in output_{tag}/tables, figures in output_{tag}/figures.")
 
 

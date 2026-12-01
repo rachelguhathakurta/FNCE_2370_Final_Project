@@ -18,6 +18,7 @@ from sklearn.linear_model import Lasso, LinearRegression, Ridge
 
 import config as C
 from lib import factors as F
+from lib import options as O
 from lib import stats as S
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)
@@ -63,16 +64,17 @@ def summary(calls):
 
 # ----------------------------------------------------------------------------- H1
 
-def h1(df):
+def h1(ch_df, zh_df):
     rows = []
     for cp in ("C", "P"):
-        d = df[df.cp_flag == cp]
+        ch_cp, zh_cp = ch_df[ch_df.cp_flag == cp], zh_df[zh_df.cp_flag == cp]
         for col, (start, end, label) in {
             "l_dh_m": (C.CH_START, C.CH_END, "Cao-Han window"),
             "l_dh_x": (C.CH_START, C.CH_END, "Cao-Han window"),
             "w_bh_m": (C.ZHAN_START, C.ZHAN_END, "Zhan window"),
             "w_bh_x": (C.ZHAN_START, C.ZHAN_END, "Zhan window"),
         }.items():
+            d = ch_cp if col.startswith("l_") else zh_cp   # each paper's own sample
             for wlabel, w in ((label, window(d, start, end)), ("full sample", d)):
                 cs = w.groupby("date")[col].mean()
                 rows.append({"cp": cp, "return": col, "window": wlabel, "pooled_mean": w[col].mean(),
@@ -304,7 +306,7 @@ def decay_test(s, sample_end, public):
     return out
 
 
-def h5(calls):
+def h5(calls, ch_calls):
     rows = []
     sp = zhan_spreads(calls)
     for ch, s in sp.items():
@@ -313,7 +315,7 @@ def h5(calls):
     rows.append({"strategy": "Zhan average of 10", **decay_test(avg, C.ZHAN_END, C.ZHAN_PUBLIC)})
     series = pd.DataFrame(sp).assign(zhan_avg=avg)
     for scheme in ("EW", "VW"):
-        _, s = S.sort_spread(calls, "IVOL", ret="w_dh_m", n=5, scheme=scheme)
+        _, s = S.sort_spread(ch_calls, "IVOL", ret="w_dh_m", n=5, scheme=scheme)
         series[f"ch_ivol_{scheme}"] = s
         rows.append({"strategy": f"Cao-Han IVOL 5-1 {scheme}", **decay_test(s, C.CH_END, C.CH_PUBLIC)})
     save(series, "series_strategy_spreads")
@@ -445,7 +447,7 @@ def h7(calls, h6d):
 
 
 def main():
-    status = C.TABLES / "procedure_checks.csv"
+    status = C.CHECKS_FILE
     if not status.exists() or (pd.read_csv(status).status == "FAIL").any():
         sys.exit("step3 has not passed. Run step3_procedure_checks.py and fix failures first.")
     df = pd.read_parquet(C.WORK / "analysis_panel.parquet")
@@ -457,18 +459,27 @@ def main():
     df["w_dhc_m_w"] = S.winsorize(df[["date", "w_dhc_m"]], ["w_dhc_m"]).w_dhc_m
     df["cu_dhc_m_w"] = df.cu_bh_m
     df["sc_dhc_m_w"] = df.sc_dh_m
-    calls, puts = df[df.cp_flag == "C"].copy(), df[df.cp_flag == "P"].copy()
+    # Cao-Han sample = all rows; Zhan sample = rows flagged zhan_ok (price >= $5, call AND put)
+    ch_df, zh_df = df, df[df.zhan_ok]
+    if C.SAMPLE_MODE == "paper":   # reproduce the published samples (uses exit-date information)
+        ch_df = df[O.exit_filter(df, "cao-han")]
+        zh_df = zh_df[O.exit_filter(zh_df, "zhan")]
+    print(f"Sample mode: {C.SAMPLE_MODE}")
+    ch_calls = ch_df[ch_df.cp_flag == "C"].copy()
+    calls = zh_df[zh_df.cp_flag == "C"].copy()
+    puts = zh_df[zh_df.cp_flag == "P"].copy()
     print("Table 1/2 summary"); summary(calls)
-    print("H1"); h1(df)
-    print("H2"); h2(calls)
+    print("H1"); h1(ch_df, zh_df)
+    print("H2"); h2(ch_calls)
     print("H3"); h3(calls, puts)
     print("H4"); h4(calls)
     print("H4b"); h4b(calls)
-    print("H5"); h5(calls)
+    print("H5"); h5(calls, ch_calls)
     print("H6"); h6d = h6(calls)
-    print("H7"); h7(calls, h6d)
-    RESULTS["meta"] = {"synthetic": C.SYNTHETIC, "first_month": str(df.date.min().date()),
-                       "last_month": str(df.date.max().date()), "call_months": int((df.cp_flag == "C").sum())}
+    print("H7"); h7(ch_calls, h6d)
+    RESULTS["meta"] = {"synthetic": C.SYNTHETIC, "sample_mode": C.SAMPLE_MODE, "first_month": str(df.date.min().date()),
+                       "last_month": str(df.date.max().date()), "call_months": int(len(calls)),
+                       "call_months_cao_han_sample": int(len(ch_calls))}
     (C.OUT / "results.json").write_text(json.dumps(RESULTS, indent=2, default=lambda o: None if
                                                     (isinstance(o, float) and np.isnan(o)) else
                                                     (o.item() if hasattr(o, "item") else str(o))))

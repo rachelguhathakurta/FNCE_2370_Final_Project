@@ -222,7 +222,7 @@ def figures(R):
 # ----------------------------------------------------------------------------- report
 
 def report(R):
-    checks = pd.read_csv(C.TABLES / "procedure_checks.csv")
+    checks = pd.read_csv(C.CHECKS_FILE)
     L = []
     w = L.append
     meta = R["meta"]
@@ -230,6 +230,13 @@ def report(R):
     if meta["synthetic"]:
         w("> **SYNTHETIC RUN.** These numbers come from simulated data with planted effects (IVOL and CH "
           "only). They test the procedure, not the world. Do not present them as findings.\n")
+    if meta.get("sample_mode") == "paper":
+        w("> **AS-PUBLISHED SAMPLE.** Options are kept only if they still pass each paper's filters at the "
+          "exit date. That uses information unavailable when the trade is opened, so these numbers reproduce "
+          "the papers but are not tradable. The headline results are in `output_<tag>/RESULTS.md`.\n")
+    else:
+        w("> **IMPLEMENTABLE SAMPLE (headline).** No information from after the entry date is used. "
+          "The as-published comparison is in `output_<tag>_as_published/RESULTS.md`.\n")
     w(f"Sample: {meta['first_month']} to {meta['last_month']}, {meta['call_months']:,} call option-months. "
       "Design, hypotheses and decision rules: `docs/RESEARCH_DESIGN.md` (fixed before results).\n")
 

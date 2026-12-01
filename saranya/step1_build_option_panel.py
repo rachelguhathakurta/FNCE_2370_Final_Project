@@ -29,8 +29,10 @@ def main():
         panels.append(panel)
         attr.append(att)
         calls = panel[panel.cp_flag == "C"]
-        print(f"{year}: {len(calls):,} call-months | mean writer BH {calls.w_bh_m.mean():.4f} | "
-              f"mean long DH {calls.l_dh_m.mean():.4f} | {time.time() - t0:.0f}s", flush=True)
+        z = calls[calls.zhan_ok]
+        print(f"{year}: Cao-Han sample {len(calls):,} calls, mean long DH {calls.l_dh_m.mean():+.4f} | "
+              f"Zhan sample {len(z):,} calls, mean writer BH {z.w_bh_m.mean():+.4f} | {time.time() - t0:.0f}s",
+              flush=True)
     panel = pd.concat(panels, ignore_index=True)
     panel["spread_rel"] = (panel.best_offer - panel.best_bid) / panel.mid
     panel["vega_s"] = panel.vega / panel.spot
