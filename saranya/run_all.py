@@ -38,7 +38,12 @@ def main():
             r = subprocess.run([sys.executable, step], env=env_paper)
             if r.returncode != 0:
                 sys.exit(f"{step} (as-published) failed (exit {r.returncode}).")
+        print("\n======== step6_figures.py ========", flush=True)
+        r = subprocess.run([sys.executable, "step6_figures.py"], env=env)
+        if r.returncode != 0:
+            sys.exit(f"step6_figures.py failed (exit {r.returncode}). Re-run it alone: python step6_figures.py")
     tag = env["RUN_TAG"]
+    print(f"\nSlide figures: output_{tag}/deck_figures (all_figures.pdf to browse)")
     print(f"\nAs-published comparison: output_{tag}_as_published/RESULTS.md")
     print(f"\nDone. Read output_{tag}/RESULTS.md; tables in output_{tag}/tables, figures in output_{tag}/figures.")
 

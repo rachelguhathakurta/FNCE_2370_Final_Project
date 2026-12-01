@@ -63,6 +63,7 @@ Do stock characteristics predict delta-hedged equity option returns, does that s
 9 of 10 pass FDR with the paper's sign; 9 clear t >= 3. **H3 overall: Replicated.**
 - Costs: the average strategy earns 1.77% at the midpoint, 0.55% if both legs pay 50% of the quoted spread, and -0.45% at 100%. Netting costs across legs instead (top-leg cost minus bottom-leg cost) gives 1.08% at 100%. Zhan's Table 6 magnitudes look closer to the netted version; a long-short pays the spread on both legs, so ours is the conservative and, we argue, correct number. 6 of 10 strategies stay significant at 50%.
 - Double sorts on known determinants (IVOL, Amihud, VOL_DEV, spread, size, BM, reversal, momentum, vega): smallest t across all 90 cells = -5.20 (tables H3e).
+- Daily-hedged writer returns instead of buy-and-hold (Zhan's own robustness check): 7 of 10 spreads positive with t >= 1.96; CFV 0.42% (t=3.67), CH 0.64% (t=4.59), DISP 0.22% (t=1.40), ISSUE_1Y 0.09% (t=0.93), ISSUE_5Y 0.23% (t=3.38), TEF 0.68% (t=5.57), PM 1.10% (t=11.67), LN_PRICE 1.19% (t=3.82), PROFIT 0.81% (t=6.47), ZS -0.09% (t=-0.53).
 
 ### H4. Stock factors don't explain the spreads; two option factors do
 - Average |alpha|: raw 1.84%; FF5+UMD 1.83% (0.99 x raw, 9 significant); IVOL + illiquidity option factors 0.36% (0.19 x raw, 0 significant). Paper: 1.56% raw, 0.34% under two option factors. Rule: FF >= 0.75 x raw and option factors <= 0.4 x raw with <= 2 significant. **Replicated**

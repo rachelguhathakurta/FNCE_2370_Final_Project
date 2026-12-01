@@ -8,7 +8,7 @@ The code is organized around the scientific method. Each step is one script, and
 | Test with an experiment | `step0_extract_wrds.py`, `step1_build_option_panel.py`, `step2_build_characteristics.py` | Pull WRDS data, select one call and one put per stock-month, apply the papers' filters (with attrition logged), compute delta-hedged returns, build characteristics. |
 | Procedure working? (troubleshoot loop) | `step0_make_synthetic.py`, `step3_procedure_checks.py` | Simulated Black-Scholes worlds run through the real return code; synthetic data with planted effects; data sanity checks; replication gates. Any FAIL stops the pipeline. |
 | Analyze data and draw conclusions | `step4_test_hypotheses.py` | One table per hypothesis, with Newey-West inference, FDR, factor alphas, an out-of-sample ML combination, and a decay test. |
-| Communicate results | `step5_communicate.py` | Assigns verdicts with the pre-set rules and writes `RESULTS.md` plus slide-ready figures. |
+| Communicate results | `step5_communicate.py`, `step6_figures.py` | `step5` assigns verdicts with the pre-set rules and writes `RESULTS.md`. `step6` draws about 24 slide-ready charts comparing the tradable sample, the as-published sample and the papers, into `output_real/deck_figures/` (`all_figures.pdf` to browse). Colors are consistent across charts: blue = tradable, orange = as-published, gray = paper. |
 
 Shared settings (sample windows, filters, paper targets) live in `config.py`. Library code is in `lib/`:
 - `options.py`: filters and the return engine

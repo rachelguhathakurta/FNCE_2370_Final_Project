@@ -87,6 +87,8 @@ def v_h4(R):
     of = s["2 option factors"]["avg_abs_alpha"] / raw if raw else np.nan
     a = ff >= 0.75
     b = of <= 0.4 and s["2 option factors"]["n_sig"] <= 2
+    if s["raw"]["n_sig"] <= 2:   # nothing to explain: the factor test is not informative
+        return "Not testable (the raw spreads are not significant to begin with)", ff, of, s
     v = "Replicated" if a and b else ("Partially replicated" if a or b else "Not replicated")
     return v, ff, of, s
 
@@ -286,7 +288,21 @@ def report(R):
       f"and, we argue, correct number. {h3['n_positive_net_base']} of 10 strategies stay significant at "
       f"{int(C.BASE_COST * 100)}%.")
     w(f"- Double sorts on known determinants (IVOL, Amihud, VOL_DEV, spread, size, BM, reversal, momentum, vega): "
-      f"smallest t across all 90 cells = {num(h3['double_sort_min_t'])} (tables H3e).\n")
+      f"smallest t across all 90 cells = {num(h3['double_sort_min_t'])} (tables H3e).")
+    dh = h3.get("daily_hedged", {})
+    if dh:
+        w(f"- Daily-hedged writer returns instead of buy-and-hold (Zhan's own robustness check): "
+          f"{h3['n_daily_hedged_sig']} of 10 spreads positive with t >= 1.96; "
+          + ", ".join(f"{k} {pct(v['mean'])} (t={num(v['t'])})" for k, v in dh.items()) + ".")
+    mech = h3.get("mechanism", {})
+    if mech:
+        m = pd.DataFrame(mech).T
+        w(f"- Exit-selection mechanism (table H3h): re-applying Zhan's filters at exit keeps on average "
+          f"{pct(m.kept_share_D10.mean(), 0)} of decile-10 options against {pct(m.kept_share_D1.mean(), 0)} of decile 1. "
+          f"The dropped decile-10 options returned {pct(m.dropped_mean_D10.mean())} on average to the writer. "
+          f"The EW 10-1 spread averages {pct(m.spread_ew_all.mean())} on all options and "
+          f"{pct(m.spread_ew_kept.mean())} on the survivors.")
+    w("")
 
     v, ff, of, s = v_h4(R)
     w("### H4. Stock factors don't explain the spreads; two option factors do")

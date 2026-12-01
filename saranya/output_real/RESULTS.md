@@ -63,9 +63,11 @@ Do stock characteristics predict delta-hedged equity option returns, does that s
 0 of 10 pass FDR with the paper's sign; 0 clear t >= 3. **H3 overall: Not replicated.**
 - Costs: the average strategy earns -0.16% at the midpoint, -1.47% if both legs pay 50% of the quoted spread, and -2.56% at 100%. Netting costs across legs instead (top-leg cost minus bottom-leg cost) gives -0.98% at 100%. Zhan's Table 6 magnitudes look closer to the netted version; a long-short pays the spread on both legs, so ours is the conservative and, we argue, correct number. 0 of 10 strategies stay significant at 50%.
 - Double sorts on known determinants (IVOL, Amihud, VOL_DEV, spread, size, BM, reversal, momentum, vega): smallest t across all 90 cells = -3.12 (tables H3e).
+- Daily-hedged writer returns instead of buy-and-hold (Zhan's own robustness check): 1 of 10 spreads positive with t >= 1.96; CFV 0.15% (t=1.45), CH 0.30% (t=1.83), DISP -0.11% (t=-0.61), ISSUE_1Y -0.15% (t=-1.16), ISSUE_5Y 0.05% (t=0.62), TEF -0.05% (t=-0.31), PM 0.18% (t=1.31), LN_PRICE 0.63% (t=3.64), PROFIT 0.11% (t=0.75), ZS -0.07% (t=-0.40).
+- Exit-selection mechanism (table H3h): re-applying Zhan's filters at exit keeps on average 67% of decile-10 options against 80% of decile 1. The dropped decile-10 options returned -8.55% on average to the writer. The EW 10-1 spread averages 0.18% on all options and 2.75% on the survivors.
 
 ### H4. Stock factors don't explain the spreads; two option factors do
-- Average |alpha|: raw 0.22%; FF5+UMD 0.26% (1.19 x raw, 1 significant); IVOL + illiquidity option factors 0.30% (1.34 x raw, 2 significant). Paper: 1.56% raw, 0.34% under two option factors. Rule: FF >= 0.75 x raw and option factors <= 0.4 x raw with <= 2 significant. **Partially replicated**
+- Average |alpha|: raw 0.22%; FF5+UMD 0.26% (1.19 x raw, 1 significant); IVOL + illiquidity option factors 0.30% (1.34 x raw, 2 significant). Paper: 1.56% raw, 0.34% under two option factors. Rule: FF >= 0.75 x raw and option factors <= 0.4 x raw with <= 2 significant. **Not testable (the raw spreads are not significant to begin with)**
 - Stock factors used: mktrf, smb, hml, rmw, cma, umd.
 
 ### H4b. How much do economic channels explain? (Zhan Section 3)

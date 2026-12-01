@@ -203,7 +203,35 @@ def h3(calls, puts):
     for ch, s in zhan_spreads(d, ret="w_bh_x").items():
         rob[ch]["calls_maturity"] = S.nw_mean(s)["mean"]
         rob[ch]["calls_maturity_t"] = S.nw_mean(s)["t"]
-    save(pd.DataFrame(rob).T, "H3g_robustness_puts_maturity")
+    # daily-hedged writer returns (Zhan's Table A2 robustness): removes the month-long unhedged drift
+    dh = {}
+    for ch, sp in zhan_spreads(d, ret="w_dh_m").items():
+        r = S.nw_mean(sp)
+        rob[ch]["calls_daily_hedged"], rob[ch]["calls_daily_hedged_t"] = r["mean"], r["t"]
+        dh[ch] = {"mean": r["mean"], "t": r["t"], "p": r["p"]}
+    save(pd.DataFrame(rob).T, "H3g_robustness_puts_maturity_daily_hedged")
+
+    # Mechanism of the exit-date selection (implementable sample only): which deciles lose options
+    # when each paper's filters are re-applied at exit, and how did the dropped options do?
+    mech = {}
+    if C.SAMPLE_MODE == "implementable":
+        x = d.dropna(subset=["w_bh_m"]).copy()
+        x["kept"] = O.exit_filter(x, "zhan").values
+        for ch, sign in C.ZHAN_CHARS.items():
+            y = x.dropna(subset=[ch]).copy()
+            y["_b"] = S.bins(y.assign(_s=sign * y[ch]), "_s", 10)
+            y = y.dropna(subset=["_b"])
+            g = y.groupby("_b")
+            row_ = {"kept_share_D1": g.kept.mean().get(1.0), "kept_share_D10": g.kept.mean().get(10.0),
+                    "dropped_mean_D1": y[~y.kept & (y._b == 1)].w_bh_m.mean(),
+                    "dropped_mean_D10": y[~y.kept & (y._b == 10)].w_bh_m.mean(),
+                    "kept_mean_D1": y[y.kept & (y._b == 1)].w_bh_m.mean(),
+                    "kept_mean_D10": y[y.kept & (y._b == 10)].w_bh_m.mean()}
+            # EW 10-1 spread on all options vs only the options that survive the exit filter
+            row_["spread_ew_all"] = S.nw_mean(S.sort_spread(y, ch, n=10, scheme="EW", sign=sign)[1])["mean"]
+            row_["spread_ew_kept"] = S.nw_mean(S.sort_spread(y[y.kept], ch, n=10, scheme="EW", sign=sign)[1])["mean"]
+            mech[ch] = row_
+        save(pd.DataFrame(mech).T, "H3h_exit_selection_mechanism")
 
     RESULTS["H3"] = {
         "vw": vw[["spread_10_1", "t_10_1", "p_10_1", "fdr_pass", "paper_spread", "paper_t", "in_paper_ci"]]
@@ -217,6 +245,9 @@ def h3(calls, puts):
         "n_positive_net_base": int(sum(S.nw_mean(s)["t"] >= 1.96 for s in
                                        zhan_spreads(d, k_cost=C.BASE_COST).values())),
         "double_sort_min_t": float(pd.DataFrame(ds).T[controls].min().min()),
+        "daily_hedged": dh,
+        "n_daily_hedged_sig": int(sum(v["t"] >= 1.96 for v in dh.values())),
+        "mechanism": mech,
     }
 
 
