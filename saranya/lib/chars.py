@@ -23,8 +23,7 @@ def daily_measures():
     ff = read("ff_daily")[["date", "mktrf", "smb", "hml", "rf"]]
     out = []
     for f in sorted(C.RAW.glob("crsp_dsf_*.parquet")):
-        d = pd.read_parquet(f, columns=["permno", "date", "ret", "prc", "vol"])
-        d["date"] = pd.to_datetime(d.date)
+        d = read(f.stem, columns=["permno", "date", "ret", "prc", "vol"])
         d = d.dropna(subset=["ret"]).merge(ff, on="date", how="inner")
         d["ym"] = d.date.dt.to_period("M")
         d["y"] = d.ret - d.rf

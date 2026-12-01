@@ -9,11 +9,24 @@ from lib import bs
 
 # ----------------------------------------------------------------------------- loading
 
+def numpy_dtypes(df):
+    """WRDS returns pandas nullable dtypes (Float64, Int64, boolean) whose missing value is pd.NA,
+    which breaks numpy comparisons. Convert to plain numpy dtypes (missing -> NaN)."""
+    for col in df.columns:
+        dt = df[col].dtype
+        if isinstance(dt, pd.api.extensions.ExtensionDtype) and dt.kind in "iufb":
+            if dt.kind in "iu" and not df[col].isna().any():
+                df[col] = df[col].astype("int64")
+            else:
+                df[col] = df[col].astype("float64")
+    return df
+
+
 def read(name, columns=None):
     f = C.RAW / f"{name}.parquet"
     if not f.exists():
         return None
-    df = pd.read_parquet(f, columns=columns)
+    df = numpy_dtypes(pd.read_parquet(f, columns=columns))
     for col in df.columns:
         if col in ("date", "exdate", "ex_date", "sdate", "edate", "namedt", "nameendt",
                    "last_date", "datadate", "linkdt", "linkenddt", "statpers"):

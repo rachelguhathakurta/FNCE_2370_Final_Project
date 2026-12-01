@@ -26,7 +26,10 @@ Why delta-hedged: hedging out the stock's price exposure leaves the part of the 
 | Headline | Mean long delta-hedged call −0.81%/month; IVOL quintile 5−1 (short side) 1.4%/month equal-weighted | Mean writer return 3.50%/month; average 10−1 spread 1.56%/month; annualized Sharpe about 2.4; two option factors cut average alpha to 0.34% |
 | Story | Dealers charge more for options that are costly to hedge (limits to arbitrage, Garleanu-Pedersen-Poteshman demand pressure) | Same channels explain about two-thirds; the rest is "puzzling" |
 
-**Why the two returns differ in level.** Zhan's buy-and-hold writer is long Delta shares for a month, so the return includes about Delta x S/(Delta x S − C), roughly 1.1 times, the stock's own return. Cao-Han rebalance daily and finance at the risk-free rate, which strips that out. Both are "delta-hedged returns" but they answer slightly different questions.
+**Why the two returns differ in level (open question).** At entry, both positions are delta-neutral, so the stock's first-order move cancels. Both returns then measure the same thing: theta earned minus gamma lost.
+- Cao-Han subtract financing at the risk-free rate, so theirs is an excess return.
+- Zhan's buy-and-hold is a raw return, and it picks up second-order exposure as delta drifts during the month.
+- Neither difference explains 3.50% (Zhan) against 0.81% (Cao-Han, writer side), on overlapping samples by overlapping authors. Black-Scholes algebra says the two should be close. We treat Zhan's 3.50% level as something to explain, not as ground truth.
 
 **Concepts used below.**
 - **Newey-West t-stat:** a t-stat whose standard error allows for autocorrelation in the monthly return series.
@@ -213,4 +216,5 @@ Results that do not align with a hypothesis are reported as such, and become new
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-01 | H2, H5, H7 use the writer's daily-hedged return = −(Eq. 1 gain)/\|Δ0·S0 − C0\|. Table 8's compounded H_{n+1}/H_n is reported winsorized (0.5/99.5% per month) as robustness. | Found in the synthetic procedure check, before any real data: compounding explodes when H = ΔS − C nears zero (deep OTM calls), e.g. a 2,337% one-month "return". Eq. 1 is Cao-Han's own regression variable. |
+| 2026-12-01 | Liquidity filters (volume, bid, spread, mid, moneyness) now applied **before** picking the closest-to-ATM contract, in SQL. | First real run failed the replication gate: only about 330 stocks/month against Zhan's 763 and Cao-Han's 1,514. Picking first and filtering after drops a stock whenever its single closest contract didn't trade that day. `diag_selection.py` tests this on four dates before re-pulling. |
 | 2026-12-01 | H3 cost table also reports costs netted across legs. | A long-short pays the spread on both legs; Zhan's Table 6 magnitudes look closer to netting. We report both and use both-legs as the headline. |

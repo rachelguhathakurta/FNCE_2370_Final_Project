@@ -248,9 +248,9 @@ def report(R):
         w(f"- {label}: ours {pct(r['pooled_mean'])} pooled (time-series mean {pct(r['mean'])}, "
           f"NW t = {num(r['t'])}, n = {r['n']:,}); paper {pct(target)}. **{verdict}**")
     r = R["H1"]["zhan_call_maturity"]
-    w(f"- Context: held to expiry, writer earns {pct(r['pooled_mean'])} (paper 5.87%). The buy-and-hold level "
-      "includes the stock's own return (the writer is long Delta shares for a month); the daily-hedged "
-      "version strips that out.\n")
+    w(f"- Context: held to expiry, writer earns {pct(r['pooled_mean'])} (paper 5.87%). Both papers' positions "
+      "are delta-neutral at entry, so both measure theta minus gamma. Zhan's 3.50% against Cao-Han's 0.81% "
+      "(writer side) is not explained by the definitions; see design doc section 2.\n")
 
     v = v_h2(R)
     s, fm = R["H2"]["sort"], R["H2"]["fm_ivol"]

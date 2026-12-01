@@ -1,0 +1,20 @@
+group,check,value,rule,status
+A engine,"IV = true vol, C: mean daily-hedged gain",0.00005 (t=0.30),|t| < 3 and |mean| < 0.2%,PASS
+A engine,"IV = 1.25 x true vol, C: mean long daily-hedged return",-0.01338 (t=-92.9),"negative, t < -5",PASS
+A engine,"IV = 1.25 x true vol, C: mean buy-and-hold writer return",0.01408 (t=24.2),"positive, t > 3",PASS
+A engine,"IV = true vol, P: mean daily-hedged gain",0.00003 (t=0.21),|t| < 3 and |mean| < 0.2%,PASS
+A engine,"IV = 1.25 x true vol, P: mean long daily-hedged return",-0.01236 (t=-92.9),"negative, t < -5",PASS
+A engine,"IV = 1.25 x true vol, P: mean buy-and-hold writer return",0.00981 (t=18.2),"positive, t > 3",PASS
+A engine,"rank corr(compounded writer, -Eq.1 long), calls",0.887,> 0.8 (same ranking of paths),PASS
+A engine,IV = 1.25 x true vol: compounded writer return (calls),0.01778 (t=90.6),"positive, t > 5",PASS
+C sanity,mean / sd moneyness S/K,1.002 / 0.036,mean within 0.02 of 1 (papers: 1.00 / 0.04),PASS
+C sanity,"share of days-to-maturity in [45, 55]",0.99,> 0.8 (papers: 47-52),PASS
+C sanity,share of call-months with missing month return,0.007,< 5%,PASS
+C sanity,share of exits using a carried-forward quote,0.004,< 10%,PASS
+C sanity,"corr(OptionMetrics delta, our BS delta)",0.999,> 0.95,PASS
+C sanity,stocks per month (min / median),71 / 327,median >= 50,PASS
+C sanity,"median stock cost of daily hedging (at 5 bp), % of capital",0.217%,< 0.5% per month (vs 2-4% option spread costs),PASS
+C sanity,share dropped for split/contract adjustments,0.0083,< 2%,PASS
+D replication,"Cao-Han mean long daily-hedged call, month (target -0.81%)",-0.0020,"[-1.2%, -0.5%]",FAIL
+D replication,"Zhan mean buy-and-hold writer return, month (target 3.50%)",0.0063,"[2.5%, 4.5%]",FAIL
+D replication,"Zhan window call-months (target 186,220)","67,574",within 25%,WARN

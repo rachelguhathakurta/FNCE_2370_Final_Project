@@ -154,6 +154,10 @@ def pull_options(p, start, end):
                 where o.date in ({sql_dates(dates)})
                   and o.exdate - o.date > 30 and o.exdate - o.date <= 120
                   and o.ss_flag = '0' {expiry}
+                  -- liquidity filters BEFORE picking the closest-to-ATM contract (see diag_selection.py)
+                  and o.volume > 0 and o.best_bid > 0 and o.best_bid < o.best_offer
+                  and (o.best_bid + o.best_offer) / 2 >= 0.125
+                  and s.spot / (o.strike_price / 1000.0) between 0.8 and 1.2
             )
             select distinct on (secid, date, cp_flag) * from o
             order by secid, date, cp_flag, exdate, abs(strike / spot - 1), optionid
