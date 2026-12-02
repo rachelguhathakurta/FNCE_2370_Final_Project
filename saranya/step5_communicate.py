@@ -334,7 +334,9 @@ def report(R):
     w(f"### H6 (ours). Combining signals out of sample (from {R['H6']['first_oos_year']})")
     w("| Signal | IC | IC t | OOS R2 | Gross 10-1 | t | Gross Sharpe | Net 10-1 | t | Net Sharpe | Turnover |\n"
       "|---|---|---|---|---|---|---|---|---|---|---|")
-    for name in ["pred_ridge", "pred_lasso", "pred_ols", "composite", "sig_IVOL"]:
+    for name in ["pred_ridge", "pred_lasso", "pred_enet", "pred_ols", "pred_gbrt", "composite", "sig_IVOL"]:
+        if name not in t:
+            continue
         r = t[name]
         w(f"| {name} | {num(r['ic_mean'], 3)} | {num(r['ic_t'])} | {pct(r['oos_r2_cs'])} | {pct(r['gross_spread'])} | "
           f"{num(r['gross_t'])} | {num(r['gross_sharpe'])} | {pct(r['net_spread'])} | {num(r['net_t'])} | "
@@ -343,6 +345,19 @@ def report(R):
       f"{num(R['H6']['median_single_net_sharpe'])}. Composite after Zhan's sample (truly out of sample): "
       f"{pct(R['H6']['composite_post_zhan_net'].get('mean'))} net, t = {num(R['H6']['composite_post_zhan_net'].get('t'))}. "
       f"**{v}**\n")
+    w("- Models: OLS, ridge (L2), LASSO (L1) and the equal-weight composite were pre-registered; ridge decides the verdict. "
+      "Elastic net (L1 + L2) and gradient-boosted trees (nonlinear) were added after the first results and are exploratory.")
+    iso = R["H6"].get("in_vs_out") or []
+    if iso:
+        w("\nIn-sample vs out-of-sample, same months (exploratory). In-sample = one fit on all months, so the model has seen "
+          "the months it is scored on; out-of-sample = the walk-forward predictions above.\n")
+        w("| Model | IC in | IC out | Gross 10-1 in | Gross 10-1 out | Gross Sharpe in | Gross Sharpe out | Net 10-1 in | Net 10-1 out |\n"
+          "|---|---|---|---|---|---|---|---|---|")
+        for r in iso:
+            w(f"| {r['model']} | {num(r['in_ic_mean'], 3)} | {num(r['out_ic_mean'], 3)} | {pct(r['in_gross_spread'])} | "
+              f"{pct(r['out_gross_spread'])} | {num(r['in_gross_sharpe'])} | {num(r['out_gross_sharpe'])} | "
+              f"{pct(r['in_net_spread'])} | {pct(r['out_net_spread'])} |")
+        w("")
 
     v, r = v_h7(R)
     w("### H7 (ours). Is predictability concentrated in small stocks?")

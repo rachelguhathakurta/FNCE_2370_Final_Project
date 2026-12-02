@@ -103,11 +103,25 @@ MDE = minimum detectable decline (2.8 x SE: 80% power at 5%). Changes smaller th
 |---|---|---|---|---|---|---|---|---|---|---|
 | pred_ridge | 0.090 | 14.58 | 0.15% | 0.91% | 4.76 | 1.04 | -0.38% | -2.08 | -0.44 | 73% |
 | pred_lasso | 0.068 | 8.83 | 0.14% | 0.85% | 4.62 | 1.05 | -0.44% | -2.70 | -0.56 | 73% |
+| pred_enet | 0.069 | 8.25 | 0.12% | 0.63% | 3.63 | 0.83 | -0.63% | -4.06 | -0.84 | 71% |
 | pred_ols | 0.087 | 14.98 | 0.06% | 0.97% | 5.47 | 1.29 | -0.28% | -1.73 | -0.37 | 73% |
+| pred_gbrt | 0.059 | 12.98 | 0.42% | 1.44% | 6.08 | 1.36 | -0.70% | -3.39 | -0.67 | 73% |
 | composite | 0.129 | 17.80 | n/a | 0.41% | 1.95 | 0.46 | -1.29% | -5.47 | -1.37 | 45% |
 | sig_IVOL | 0.158 | 22.12 | n/a | 0.91% | 4.20 | 0.91 | -0.59% | -2.79 | -0.59 | 80% |
 
 Median single Zhan signal: gross Sharpe 0.23, net Sharpe -1.42. Composite after Zhan's sample (truly out of sample): -1.71% net, t = -3.70. **Partially supported (gross only)**
+
+- Models: OLS, ridge (L2), LASSO (L1) and the equal-weight composite were pre-registered; ridge decides the verdict. Elastic net (L1 + L2) and gradient-boosted trees (nonlinear) were added after the first results and are exploratory.
+
+In-sample vs out-of-sample, same months (exploratory). In-sample = one fit on all months, so the model has seen the months it is scored on; out-of-sample = the walk-forward predictions above.
+
+| Model | IC in | IC out | Gross 10-1 in | Gross 10-1 out | Gross Sharpe in | Gross Sharpe out | Net 10-1 in | Net 10-1 out |
+|---|---|---|---|---|---|---|---|---|
+| ols | 0.117 | 0.087 | 1.19% | 0.97% | 1.45 | 1.29 | -0.08% | -0.28% |
+| ridge | 0.121 | 0.090 | 1.22% | 0.91% | 1.48 | 1.04 | -0.04% | -0.38% |
+| lasso | 0.119 | 0.068 | 1.25% | 0.85% | 1.53 | 1.05 | -0.02% | -0.44% |
+| enet | 0.121 | 0.069 | 1.24% | 0.63% | 1.54 | 0.83 | -0.04% | -0.63% |
+| gbrt | 0.098 | 0.059 | 2.62% | 1.44% | 2.64 | 1.36 | 0.15% | -0.70% |
 
 ### H7 (ours). Is predictability concentrated in small stocks?
 - IVOL 5-1 (short daily-hedged calls, EW) by size tercile: small 1.63% (t = 8.43), mid 0.58%, large 0.14% (t = 1.28); small minus large 1.49% (t = 8.53); 50 largest stocks -0.02% (t = -0.19). **Supported**

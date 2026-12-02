@@ -102,11 +102,25 @@ MDE = minimum detectable decline (2.8 x SE: 80% power at 5%). Changes smaller th
 |---|---|---|---|---|---|---|---|---|---|---|
 | pred_ridge | 0.434 | 47.75 | 14.96% | 6.76% | 19.91 | 6.75 | 4.67% | 16.17 | 5.17 | 75% |
 | pred_lasso | 0.447 | 48.04 | 15.10% | 7.04% | 20.47 | 6.99 | 5.12% | 17.22 | 5.63 | 73% |
+| pred_enet | 0.446 | 48.01 | 14.86% | 7.09% | 20.82 | 7.11 | 5.14% | 17.47 | 5.74 | 73% |
 | pred_ols | 0.444 | 48.62 | 14.99% | 6.60% | 18.37 | 6.42 | 4.70% | 15.04 | 5.06 | 76% |
+| pred_gbrt | 0.449 | 48.60 | 23.58% | 7.02% | 20.00 | 6.95 | 5.11% | 16.69 | 5.57 | 73% |
 | composite | 0.303 | 36.27 | n/a | 3.64% | 18.31 | 5.65 | 2.11% | 11.82 | 3.54 | 62% |
 | sig_IVOL | 0.339 | 39.20 | n/a | 3.75% | 14.20 | 4.80 | 2.43% | 10.23 | 3.39 | 89% |
 
 Median single Zhan signal: gross Sharpe 3.09, net Sharpe 1.34. Composite after Zhan's sample (truly out of sample): 2.60% net, t = 9.82. **Supported**
+
+- Models: OLS, ridge (L2), LASSO (L1) and the equal-weight composite were pre-registered; ridge decides the verdict. Elastic net (L1 + L2) and gradient-boosted trees (nonlinear) were added after the first results and are exploratory.
+
+In-sample vs out-of-sample, same months (exploratory). In-sample = one fit on all months, so the model has seen the months it is scored on; out-of-sample = the walk-forward predictions above.
+
+| Model | IC in | IC out | Gross 10-1 in | Gross 10-1 out | Gross Sharpe in | Gross Sharpe out | Net 10-1 in | Net 10-1 out |
+|---|---|---|---|---|---|---|---|---|
+| ols | 0.442 | 0.444 | 6.55% | 6.60% | 6.30 | 6.42 | 4.73% | 4.70% |
+| ridge | 0.442 | 0.434 | 6.55% | 6.76% | 6.30 | 6.75 | 4.73% | 4.67% |
+| lasso | 0.442 | 0.447 | 6.55% | 7.04% | 6.30 | 6.99 | 4.73% | 5.12% |
+| enet | 0.442 | 0.446 | 6.55% | 7.09% | 6.30 | 7.11 | 4.73% | 5.14% |
+| gbrt | 0.461 | 0.449 | 7.39% | 7.02% | 7.22 | 6.95 | 5.48% | 5.11% |
 
 ### H7 (ours). Is predictability concentrated in small stocks?
 - IVOL 5-1 (short daily-hedged calls, EW) by size tercile: small 1.86% (t = 10.67), mid 0.61%, large 0.24% (t = 2.23); small minus large 1.62% (t = 9.58); 50 largest stocks 0.01% (t = 0.17). **Supported**

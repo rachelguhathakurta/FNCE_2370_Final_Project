@@ -14,7 +14,8 @@ import warnings
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import Lasso, LinearRegression, Ridge
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.linear_model import ElasticNet, Lasso, LinearRegression, Ridge
 
 import config as C
 from lib import factors as F
@@ -367,17 +368,37 @@ def rank_features(df, cols):
     return X.fillna(0.0)
 
 
-def fit_select(model_cls, alphas, Xtr, ytr, Xva, yva):
+def select(make, grid, Xtr, ytr, Xva, yva):
+    """Pick the parameter dict in `grid` with the lowest validation MSE (validation = last training months)."""
     best, best_mse = None, np.inf
-    for a in alphas:
-        m = model_cls(alpha=a)
-        if model_cls is Lasso:
-            m.set_params(max_iter=2000)
+    for params in grid:
+        m = make(**params)
         m.fit(Xtr, ytr)
         mse = np.mean((yva - m.predict(Xva)) ** 2)
         if mse < best_mse:
-            best, best_mse = a, mse
+            best, best_mse = params, mse
     return best
+
+
+ENET_GRID = [{"alpha": a, "l1_ratio": r} for a in C.LASSO_ALPHAS for r in C.ENET_L1_RATIOS]
+MAKE = {
+    "ols": lambda **k: LinearRegression(),
+    "ridge": lambda **k: Ridge(**k),
+    "lasso": lambda **k: Lasso(max_iter=2000, **k),
+    "enet": lambda **k: ElasticNet(max_iter=2000, **k),
+    "gbrt": lambda **k: HistGradientBoostingRegressor(**C.GBRT_FIXED, **k),
+}
+
+
+def evaluate(o, sig):
+    """Out-of-sample style scorecard for one prediction column on panel `o`."""
+    ic = S.spearman_by_date(o, sig, "y")
+    _, gross = S.sort_spread(o, sig, n=10, scheme="VW")
+    _, net = S.sort_spread(o, sig, n=10, scheme="VW", k_cost=C.BASE_COST)
+    g, n_ = S.nw_mean(gross), S.nw_mean(net)
+    return ic, gross, net, {"ic_mean": ic.mean(), "ic_t": S.nw_mean(ic)["t"], "gross_spread": g["mean"],
+                            "gross_t": g["t"], "gross_sharpe": S.sharpe(gross), "net_spread": n_["mean"],
+                            "net_t": n_["t"], "net_sharpe": S.sharpe(net), "months": g["T"]}
 
 
 def h6(calls):
@@ -391,7 +412,7 @@ def h6(calls):
     d["sig_IVOL"] = X["IVOL"]
     years = sorted(d.date.dt.year.unique())
     first = max(C.ML_FIRST_OOS_YEAR, years[0] + 5)
-    preds = {m: pd.Series(np.nan, index=d.index) for m in ("ols", "ridge", "lasso")}
+    preds = {m: pd.Series(np.nan, index=d.index) for m in MAKE}
     chosen = []
     for y in [y for y in years if y >= first]:
         cutoff = pd.Timestamp(f"{y - 1}-11-30")           # entries realized by Dec 31 of y-1
@@ -402,48 +423,73 @@ def h6(calls):
         months = np.sort(d.loc[tr, "date"].unique())
         vstart = months[-C.ML_VALID_MONTHS] if len(months) > C.ML_VALID_MONTHS + 24 else months[len(months) // 2]
         fit, val = tr & (d.date < vstart), tr & (d.date >= vstart)
-        a_r = fit_select(Ridge, C.RIDGE_ALPHAS, X[fit], d.y[fit], X[val], d.y[val])
-        a_l = fit_select(Lasso, C.LASSO_ALPHAS, X[fit], d.y[fit], X[val], d.y[val])
-        models = {"ols": LinearRegression(), "ridge": Ridge(alpha=a_r), "lasso": Lasso(alpha=a_l, max_iter=2000)}
+        args = (X[fit], d.y[fit], X[val], d.y[val])
+        params = {"ols": {},
+                  "ridge": select(MAKE["ridge"], [{"alpha": a} for a in C.RIDGE_ALPHAS], *args),
+                  "lasso": select(MAKE["lasso"], [{"alpha": a} for a in C.LASSO_ALPHAS], *args),
+                  "enet": select(MAKE["enet"], ENET_GRID, *args),
+                  "gbrt": select(MAKE["gbrt"], C.GBRT_GRID, *args)}
+        models = {name: MAKE[name](**params[name]) for name in MAKE}
         for name, m in models.items():
             m.fit(X[tr], d.y[tr])
             preds[name][te] = m.predict(X[te])
         nz = int((models["lasso"].coef_ != 0).sum())
-        chosen.append({"year": y, "ridge_alpha": a_r, "lasso_alpha": a_l, "lasso_nonzero": nz,
+        nz_e = int((models["enet"].coef_ != 0).sum())
+        chosen.append({"year": y, "ridge_alpha": params["ridge"]["alpha"], "lasso_alpha": params["lasso"]["alpha"],
+                       "lasso_nonzero": nz, "enet_alpha": params["enet"]["alpha"],
+                       "enet_l1_ratio": params["enet"]["l1_ratio"], "enet_nonzero": nz_e,
+                       "gbrt_leaves": params["gbrt"]["max_leaf_nodes"], "gbrt_lr": params["gbrt"]["learning_rate"],
                        "train_rows": int(tr.sum())})
-        print(f"  H6 {y}: ridge alpha {a_r:g}, lasso alpha {a_l:g} ({nz} nonzero)", flush=True)
+        last_params = params
+        print(f"  H6 {y}: ridge alpha {params['ridge']['alpha']:g}, lasso alpha {params['lasso']['alpha']:g} "
+              f"({nz} nonzero), enet {params['enet']['alpha']:g}/{params['enet']['l1_ratio']} ({nz_e} nonzero), "
+              f"gbrt {params['gbrt']['max_leaf_nodes']} leaves", flush=True)
     save(pd.DataFrame(chosen).set_index("year"), "H6a_penalty_choices")
     for name, p in preds.items():
         d[f"pred_{name}"] = p
     oos = d[d.date.dt.year >= first].copy()
-    signals = ["pred_ols", "pred_ridge", "pred_lasso", "composite"] + [f"sig_{c}" for c in C.ZHAN_CHARS] + ["sig_IVOL"]
+    signals = [f"pred_{m}" for m in MAKE] + ["composite"] + [f"sig_{c}" for c in C.ZHAN_CHARS] + ["sig_IVOL"]
     rows, series = [], {}
     for sig in signals:
         o = oos.dropna(subset=[sig])
-        ic = S.spearman_by_date(o, sig, "y")
-        _, gross = S.sort_spread(o, sig, n=10, scheme="VW")
-        _, net = S.sort_spread(o, sig, n=10, scheme="VW", k_cost=C.BASE_COST)
+        ic, gross, net, score = evaluate(o, sig)
         r2 = 1 - ((o.y - o[sig]) ** 2).sum() / (o.y ** 2).sum() if sig.startswith("pred_") else np.nan
         top = o.assign(b=S.bins(o, sig, 10))
         top = top[top.b == 10].groupby("date").permno.apply(set)
         turn = np.mean([1 - len(a & b) / max(len(b), 1) for a, b in zip(top.values[:-1], top.values[1:])])
-        g, n_ = S.nw_mean(gross), S.nw_mean(net)
         series[f"{sig}_gross"], series[f"{sig}_net"] = gross, net
-        rows.append({"signal": sig, "ic_mean": ic.mean(), "ic_t": S.nw_mean(ic)["t"], "oos_r2_cs": r2,
-                     "gross_spread": g["mean"], "gross_t": g["t"], "gross_sharpe": S.sharpe(gross),
-                     "net_spread": n_["mean"], "net_t": n_["t"], "net_sharpe": S.sharpe(net),
-                     "max_drawdown_net": S.max_drawdown(net), "top_decile_turnover": turn,
-                     "months": g["T"]})
+        rows.append({"signal": sig, **score, "oos_r2_cs": r2, "max_drawdown_net": S.max_drawdown(net),
+                     "top_decile_turnover": turn})
     t = save(pd.DataFrame(rows).set_index("signal"), "H6b_oos_signal_combination")
     save(pd.DataFrame(series), "series_h6_oos")
     singles = t.loc[[f"sig_{c}" for c in C.ZHAN_CHARS]]
+
+    # In-sample vs out-of-sample (exploratory, added after first results): refit each model ONCE on all months
+    # with the hyperparameters chosen in the last walk-forward year, score it on the same OOS months.
+    # Same months, same portfolio rule; the only difference is whether the model saw those months.
+    iso = []
+    oos_mask = d.date.dt.year >= first
+    for name in MAKE:
+        if not chosen:
+            break
+        m = MAKE[name](**last_params[name])
+        m.fit(X, d.y)
+        col = f"is_{name}"
+        d[col] = m.predict(X)
+        _, _, _, s_is = evaluate(d[oos_mask].dropna(subset=[col]), col)
+        s_oos = t.loc[f"pred_{name}"]
+        iso.append({"model": name, **{f"in_{k}": v for k, v in s_is.items() if k != "months"},
+                    **{f"out_{k}": s_oos[k] for k in ("ic_mean", "ic_t", "gross_spread", "gross_t", "gross_sharpe",
+                                                      "net_spread", "net_t", "net_sharpe")}})
+    iso = save(pd.DataFrame(iso).set_index("model"), "H6c_in_vs_out_of_sample") if iso else pd.DataFrame()
     post = oos[oos.date > pd.Timestamp(C.ZHAN_END)]
     comp_post = S.nw_mean(S.sort_spread(post, "composite", n=10, scheme="VW", k_cost=C.BASE_COST)[1]) \
         if post.date.nunique() >= 12 else {"mean": np.nan, "t": np.nan, "T": 0}
     RESULTS["H6"] = {"table": t.reset_index().to_dict(orient="records"),
                      "median_single_gross_sharpe": float(singles.gross_sharpe.median()),
                      "median_single_net_sharpe": float(singles.net_sharpe.median()),
-                     "composite_post_zhan_net": comp_post, "first_oos_year": int(first)}
+                     "composite_post_zhan_net": comp_post, "first_oos_year": int(first),
+                     "in_vs_out": iso.reset_index().to_dict(orient="records") if len(iso) else []}
     d[["secid", "permno", "date", "cp_flag", "pred_ridge", "composite"]].to_parquet(C.WORK / "h6_predictions.parquet")
     return d
 

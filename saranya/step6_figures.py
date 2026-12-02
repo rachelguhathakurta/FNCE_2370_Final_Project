@@ -105,7 +105,7 @@ def top_legend(ax, ncol=4):
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=ncol, borderaxespad=0.3)
 
 
-def grouped(ax, groups, series, width=0.8, errors=None, labels=False):
+def grouped(ax, groups, series, width=0.8, errors=None, labels=False, fmt="{:.2f}%", scale=100):
     """series: list of (label, color, values). errors: optional list of half-widths per series."""
     n = len(series)
     x = np.arange(len(groups))
@@ -115,7 +115,7 @@ def grouped(ax, groups, series, width=0.8, errors=None, labels=False):
         bars = ax.bar(x - width / 2 + w * (i + 0.5), vals, w * 0.92, color=col, label=lab,
                       yerr=err, error_kw=dict(ecolor=INK2, elinewidth=1, capsize=0))
         if labels:
-            bar_labels(ax, bars, vals, size=10)
+            bar_labels(ax, bars, vals, fmt=fmt, scale=scale, size=10)
     ax.set_xticks(x, groups)
     return x
 
@@ -152,7 +152,7 @@ def panel_figs(df):
         bins = np.linspace(-0.3, 0.25, 111)
         for d, c, lab in ((t, TRADE, LABEL["t"]), (a, PUB, LABEL["a"])):
             x = d[col].dropna().clip(-0.3, 0.25)
-            mu = d.groupby("date")[col].mean().mean()
+            mu = d[col].mean()   # pooled over option-months, unclipped: the papers' Table 1 definition, same as fig 02
             ax.hist(x, bins=bins, density=True, histtype="step", linewidth=2.5, color=c,
                     label=f"{lab}: mean {100 * mu:.2f}%")
             ax.axvline(mu, color=c, linewidth=1.5, linestyle="--")
@@ -161,7 +161,7 @@ def panel_figs(df):
         ax.set_xlabel("monthly return")
         ax.set_yticks([])
         ax.legend(loc="upper left")
-        save(fig, f"return_distribution_{key}", "Means are averages of monthly cross-sectional means (as in the papers). Tails piled up at -30% / +25% for display only.")
+        save(fig, f"return_distribution_{key}", "Means pooled over all option-months, unclipped (the papers' Table 1 definition). Tails piled up at -30% / +25% for display only.")
 
     # percentile ladder vs paper
     fig, axes = new("Return percentiles: our two samples vs the papers",
@@ -459,8 +459,11 @@ def ml_figs():
     t, a = tab(T_DIR, "H6b_oos_signal_combination", index_col=0), tab(A_DIR, "H6b_oos_signal_combination", index_col=0)
     if t is None:
         return
-    sigs = ["pred_ridge", "pred_lasso", "composite", "sig_IVOL"] + [f"sig_{c}" for c in CHARS]
-    names = ["Ridge", "LASSO", "Equal-wt composite", "IVOL"] + [NICE[c].replace("\n", " ") for c in CHARS]
+    sigs = ["pred_ridge", "pred_lasso", "pred_enet", "pred_gbrt", "composite", "sig_IVOL"] + [f"sig_{c}" for c in CHARS]
+    names = ["Ridge", "LASSO", "Elastic net", "Boosted trees", "Equal-wt composite", "IVOL"] + \
+        [NICE[c].replace("\n", " ") for c in CHARS]
+    keep = [i for i, s_ in enumerate(sigs) if s_ in t.index and (a is None or s_ in a.index)]
+    sigs, names = [sigs[i] for i in keep], [names[i] for i in keep]
     fig, ax = new("Out-of-sample IC by signal",
                   "Average monthly rank correlation (IC) between predicted and realized writer returns, 2004-2024")
     ax = ax[0, 0]
@@ -479,8 +482,11 @@ def ml_figs():
     fig, ax = new("Out-of-sample spreads, gross vs net",
                   f"10-1 spread, gross vs net of {int(C.BASE_COST * 100)}% effective spread (tradable, out of sample)")
     ax = ax[0, 0]
-    pick = ["pred_ridge", "composite", "sig_IVOL"]
-    grouped(ax, ["Ridge", "Composite", "IVOL alone"],
+    pick, labs = zip(*[(s_, n_) for s_, n_ in (("pred_ridge", "Ridge"), ("pred_enet", "Elastic net"),
+                                                ("pred_gbrt", "Boosted trees"), ("composite", "Composite"),
+                                                ("sig_IVOL", "IVOL alone")) if s_ in t.index])
+    pick = list(pick)
+    grouped(ax, list(labs),
             [("Gross", "#9cc3f0", t.loc[pick].gross_spread.values), ("Net of costs", TRADE, t.loc[pick].net_spread.values)],
             labels=True)
     zero(ax)
@@ -492,8 +498,8 @@ def ml_figs():
     if s is not None:
         fig, ax = new("Cumulative net return of the out-of-sample strategies", "Tradable sample, net of costs, 2004-2024")
         ax = ax[0, 0]
-        for col, c, lab, ls in (("pred_ridge_net", AQUA, "Ridge", "-"), ("composite_net", DARK, "Composite", "-"),
-                                ("sig_IVOL_net", PAPER, "IVOL alone", "--")):
+        for col, c, lab, ls in (("pred_ridge_net", AQUA, "Ridge", "-"), ("pred_gbrt_net", TRADE, "Boosted trees", "-"),
+                                ("composite_net", DARK, "Composite", "-"), ("sig_IVOL_net", PAPER, "IVOL alone", "--")):
             if col in s:
                 cs = s[col].fillna(0).cumsum()
                 ax.plot(cs.index, cs.values, color=c, linewidth=2.5, linestyle=ls, label=lab)
@@ -501,6 +507,25 @@ def ml_figs():
         pct_axis(ax, "y", 0)
         ax.legend(loc="lower left")
         save(fig, "ml_cumulative_net")
+
+    iso = tab(T_DIR, "H6c_in_vs_out_of_sample", index_col=0)
+    if iso is not None and len(iso):
+        nice = {"ols": "OLS", "ridge": "Ridge", "lasso": "LASSO", "enet": "Elastic net", "gbrt": "Boosted trees"}
+        models = [m for m in nice if m in iso.index]
+        fig, axes = new("In-sample vs out-of-sample: how much of the fit is real",
+                        "Same months (2004-2024), same portfolio rule; in-sample = one fit on all months (tradable sample)",
+                        ncols=2)
+        for ax, (col, title, is_pct) in zip(axes[0], (("ic_mean", "Information coefficient", False),
+                                                       ("gross_sharpe", "Gross Sharpe ratio (annualized)", False))):
+            grouped(ax, [nice[m] for m in models],
+                    [("In-sample", PAPER, iso.loc[models, f"in_{col}"].values),
+                     ("Out-of-sample", TRADE, iso.loc[models, f"out_{col}"].values)],
+                    labels=True, fmt="{:.2f}", scale=1)
+            zero(ax)
+            ax.set_title(title, fontsize=15, pad=34)
+            ax.tick_params(axis="x", labelsize=12)
+            top_legend(ax)
+        save(fig, "ml_in_vs_out_of_sample", "Exploratory: elastic net and boosted trees were added after the first results.")
 
 
 def attrition_fig():

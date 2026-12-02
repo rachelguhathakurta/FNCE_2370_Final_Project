@@ -70,6 +70,13 @@ ML_FIRST_OOS_YEAR = 2004
 ML_VALID_MONTHS = 36
 RIDGE_ALPHAS = [10.0 ** p for p in range(0, 8)]
 LASSO_ALPHAS = [10.0 ** p for p in range(-7, -1)]
+ENET_L1_RATIOS = [0.2, 0.5, 0.8]                 # elastic net mixes: 0 = ridge-like, 1 = LASSO
+# Gradient-boosted trees (nonlinear benchmark). Small grid, chosen on the same validation window.
+GBRT_GRID = [{"max_leaf_nodes": 7, "learning_rate": 0.05},
+             {"max_leaf_nodes": 15, "learning_rate": 0.05},
+             {"max_leaf_nodes": 31, "learning_rate": 0.03}]
+GBRT_FIXED = {"max_iter": 200, "min_samples_leaf": 500, "l2_regularization": 1.0,
+              "early_stopping": False, "random_state": 0}
 
 # ---------------------------------------------------------------- replication targets
 # Values copied from the papers. se = estimate / reported t-stat where a t-stat is given.

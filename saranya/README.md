@@ -31,6 +31,10 @@ python step0_extract_wrds.py --user YOUR_WRDS_ID           # pulls into data/raw
 python run_all.py                                          # -> output_real/RESULTS.md
 ```
 
+Diagnostics (troubleshooting loop, no WRDS, under a minute each): `diag_selection.py` (contract selection),
+`diag_returns.py` (return distributions vs the papers, exit-date test), `diag_exit_reasons.py` (why options fail
+the filters at exit, tail mass, raw vs winsorized spreads).
+
 If WRDS has no five-factor table, download `F-F_Research_Data_5_Factors_2x3.csv` from Ken French's data library into `data/raw/`.
 
 ## Return definitions
